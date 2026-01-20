@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora de Preço por Marketplace</title>
+<style>
+body { font-family: Arial, sans-serif; background:#111827; padding:20px; color:#fff; }
+.box { background:#1f2933; padding:25px; max-width:1050px; margin:auto; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,.4); }
+h2 { text-align:center; color:#facc15; }
+label { display:block; margin-top:12px; }
+input, select { width:100%; padding:10px; margin-top:5px; border-radius:6px; border:none; }
+button { margin-top:18px; padding:12px; width:100%; font-size:16px; cursor:pointer; border-radius:8px; background:#facc15; border:none; font-weight:bold; }
+table { width:100%; margin-top:25px; border-collapse:collapse; }
+th, td { border:1px solid #374151; padding:10px; text-align:center; }
+th { background:#111827; }
+.ok { color:#22c55e; font-weight:bold; }
+.alerta { color:#f87171; font-weight:bold; }
+.amazon-box { border:2px solid #facc15; padding:12px; border-radius:8px; margin-top:15px; }
+.footer { margin-top:30px; text-align:center; opacity:0.9; }
+.footer img { max-width:280px; }
+</style>
+</head>
+
+<body>
+<div class="box">
+<h2>Calculadora de Preço por Marketplace</h2>
+
+<label>Custo do Produto (R$)</label>
+<input type="number" id="custo" step="0.01">
+
+<label>Lucro FINAL desejado (%)</label>
+<input type="number" id="lucroPerc" step="0.01">
+
+<div class="amazon-box">
+<label>Segmento Amazon</label>
+<select id="amazonSegmento">
+  <option value="0.10|min2">Comidas e bebidas – 10%</option>
+  <option value="0.11|min2">Bebidas alcoólicas – 11%</option>
+  <option value="0.12|min2">Saúde e cuidados pessoais – 12%</option>
+  <option value="0.12|min2">Produtos para bebês – 12%</option>
+  <option value="0.12|min2">Produtos para pets – 12%</option>
+  <option value="0.11|min2">Linha branca – 11%</option>
+  <option value="0.12|min2">Indústria e Ciência – 12%</option>
+  <option value="0.13|min2">Papelaria e Escritório – 13%</option>
+  <option value="0.13|min2">Beleza – 13%</option>
+  <option value="0.14|min2">Beleza de Luxo – 14%</option>
+  <option value="0.13|min2">Eletrônicos portáteis – 13%</option>
+  <option value="0.10|min2">TV / Áudio / Cinema – 10%</option>
+  <option value="0.12|min2">PC – 12%</option>
+  <option value="0.11|min2">Celulares – 11%</option>
+  <option value="0.11|min2">Câmera e fotografia – 11%</option>
+  <option value="0.11|min2">Videogames – 11%</option>
+  <option value="0.12|min2">Esportes e lazer – 12%</option>
+  <option value="0.11|min2">Ferramentas e construção – 11%</option>
+  <option value="0.12|min2">Casa / Cozinha / Jardim – 12%</option>
+  <option value="0.12|min2">Brinquedos e jogos – 12%</option>
+  <option value="0.12|min2" selected>Peças e acessórios automotivos – 12%</option>
+  <option value="0.13|min2">Relógios – 13%</option>
+  <option value="0.14|min2">Joias – 14%</option>
+  <option value="0.14|min2">Roupas e acessórios – 14%</option>
+  <option value="0.14|min2">Calçados / bolsas / óculos – 14%</option>
+  <option value="0.15|min2">Livros – 15%</option>
+  <option value="0.15|min2">Vídeo e DVD – 15%</option>
+  <option value="0.15|min2">Música – 15%</option>
+  <option value="0.12|min2">Instrumentos musicais – 12%</option>
+  <option value="faixa100">Acessórios eletrônicos (15% até 100)</option>
+  <option value="faixa200">Móveis (15% até 200)</option>
+  <option value="0.15|min2">Demais categorias – 15%</option>
+</select>
+</div>
+
+<label>Arredondamento</label>
+<select id="round">
+  <option value="0">Sem arredondar</option>
+  <option value="0.9">Final .90</option>
+  <option value="0.99">Final .99</option>
+</select>
+
+<button onclick="calcular()">Calcular</button>
+
+<table>
+<tr>
+<th>Marketplace</th><th>Preço</th><th>Lucro (R$)</th><th>% Real</th><th>Status</th>
+</tr>
+<tr><td>Shopee</td><td id="shopee"></td><td id="shopeeL"></td><td id="shopeeP"></td><td id="shopeeS"></td></tr>
+<tr><td>Mercado Livre</td><td id="ml"></td><td id="mlL"></td><td id="mlP"></td><td id="mlS"></td></tr>
+<tr><td>Magalu</td><td id="magalu"></td><td id="magaluL"></td><td id="magaluP"></td><td id="magaluS"></td></tr>
+<tr><td>Amazon</td><td id="amazon"></td><td id="amazonL"></td><td id="amazonP"></td><td id="amazonS"></td></tr>
+<tr><td>PDV</td><td id="pdv"></td><td id="pdvL"></td><td id="pdvP"></td><td id="pdvS"></td></tr>
+<tr><td>TikTok</td><td id="tiktok"></td><td id="tiktokL"></td><td id="tiktokP"></td><td id="tiktokS"></td></tr>
+</table>
+
+<div class="footer">
+  <img src="logo-brunno.png">
+</div>
+
+</div>
+
+<script>
+const embalagem = 0.60;
+const imposto = 0.0906;
+
+function arredondar(v,t){ return t==0?v:Math.floor(v)+t; }
+
+function resolver(custo,lucroPerc,taxaFn,round){
+  let venda=custo*2;
+  for(let i=0;i<1000;i++){
+    venda=arredondar(venda,round);
+    let taxa=taxaFn(venda);
+    let lucro=venda-taxa-(venda*imposto)-embalagem-custo;
+    venda+=((venda*(lucroPerc/100))-lucro);
+  }
+  return venda;
+}
+
+function taxaAmazon(v){
+  const sel = amazonSegmento.value;
+  if(sel==='faixa100') return v<=100 ? v*0.15 : (100*0.15)+((v-100)*0.10);
+  if(sel==='faixa200') return v<=200 ? v*0.15 : (200*0.15)+((v-200)*0.10);
+  let p=parseFloat(sel.split('|')[0]);
+  return Math.max(v*p,2);
+}
+
+function linha(id,venda,taxa,custo){
+  let lucro=venda-taxa-(venda*imposto)-embalagem-custo;
+  let perc=(lucro/venda)*100;
+  document.getElementById(id).innerText=venda.toFixed(2);
+  document.getElementById(id+'L').innerText=lucro.toFixed(2);
+  document.getElementById(id+'P').innerText=perc.toFixed(2)+'%';
+  document.getElementById(id+'S').innerHTML=lucro>=0?'<span class="ok">OK</span>':'<span class="alerta">PREJUÍZO</span>';
+}
+
+function calcular(){
+  let c=+custo.value, l=+lucroPerc.value, r=+round.value;
+
+  let sh=resolver(c,l,v=>v>6?(v*0.20)+4:(v*0.20)+(v/2),r);
+  linha('shopee',sh,sh>6?(sh*0.20)+4:(sh*0.20)+(sh/2),c);
+
+  let ml=resolver(c,l,v=>v<78.99?(v*0.12)+6.75:(v*0.12)+16.41,r);
+  linha('ml',ml,ml<78.99?(ml*0.12)+6.75:(ml*0.12)+16.41,c);
+
+  let mg=resolver(c,l,v=>v<=9.99?(v*0.128):(v*0.128)+5,r);
+  linha('magalu',mg,mg<=9.99?(mg*0.128):(mg*0.128)+5,c);
+
+  let am=resolver(c,l,taxaAmazon,r);
+  linha('amazon',am,taxaAmazon(am),c);
+
+  let pd=resolver(c,l,v=>0,r);
+  linha('pdv',pd,0,c);
+
+  let tk=resolver(c,l,v=>v<=78.99?(v*0.12)+4:(v*0.12),r);
+  linha('tiktok',tk,tk<=78.99?(tk*0.12)+4:(tk*0.12),c);
+}
+</script>
+</body>
+</html>
